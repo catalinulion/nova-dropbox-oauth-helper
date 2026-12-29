@@ -227,6 +227,42 @@ test("HTTP token-exchange errors are surfaced as text and do not display a token
   assert.deepEqual(h.elements["exchange-status"].innerHTMLAssignments, []);
 });
 
+test("successful HTTP response without a refresh token is rejected", async () => {
+  const h = createHarness({
+    fetchImpl: async () => ({
+      ok: true,
+      json: async () => ({ access_token: "short-lived-access-token" })
+    })
+  });
+
+  h.elements["app-key"].value = "0123456789abcdef";
+  await h.elements.prepare.dispatch("click");
+  h.elements["auth-code"].value = "one-time-code";
+  await h.elements.exchange.dispatch("click");
+
+  assert.equal(h.elements["token-section"].hidden, true);
+  assert.equal(h.elements["refresh-token"].value, "");
+  assert.match(h.elements["exchange-status"].textContent, /did not return a refresh token/i);
+});
+
+test("unreadable token endpoint response is rejected without displaying credentials", async () => {
+  const h = createHarness({
+    fetchImpl: async () => ({
+      ok: true,
+      json: async () => { throw new Error("not JSON"); }
+    })
+  });
+
+  h.elements["app-key"].value = "0123456789abcdef";
+  await h.elements.prepare.dispatch("click");
+  h.elements["auth-code"].value = "one-time-code";
+  await h.elements.exchange.dispatch("click");
+
+  assert.equal(h.elements["token-section"].hidden, true);
+  assert.equal(h.elements["refresh-token"].value, "");
+  assert.match(h.elements["exchange-status"].textContent, /unreadable response/i);
+});
+
 test("clipboard action copies only the displayed token and clear removes it from the page", async () => {
   const h = createHarness();
   h.elements["refresh-token"].value = "sl.test-refresh-token-value-123456789";
