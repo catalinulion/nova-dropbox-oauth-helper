@@ -293,3 +293,37 @@ test("failed token exchange does not send credentials to any destination other t
   assert.equal(h.fetchCalls[0][0], "https://api.dropboxapi.com/oauth2/token");
   assert.equal(h.elements["token-section"].hidden, true);
 });
+
+
+test("starting a new authorization attempt clears any previously displayed token", async () => {
+  const h = createHarness();
+  h.elements["app-key"].value = "0123456789abcdef";
+  h.elements["refresh-token"].value = "sl.previous-refresh-token-value-123456";
+  h.elements["token-section"].hidden = false;
+  h.elements["copy-status"].textContent = "Copied previously";
+
+  await h.elements.prepare.dispatch("click");
+
+  assert.equal(h.elements["refresh-token"].value, "");
+  assert.equal(h.elements["token-section"].hidden, true);
+  assert.equal(h.elements["copy-status"].textContent, "");
+});
+
+test("starting a new code exchange clears any previously displayed token", async () => {
+  const h = createHarness({
+    fetchImpl: async () => ({
+      ok: false,
+      json: async () => ({ error: "invalid_grant" })
+    })
+  });
+  h.elements["app-key"].value = "0123456789abcdef";
+  await h.elements.prepare.dispatch("click");
+  h.elements["auth-code"].value = "one-time-code";
+  h.elements["refresh-token"].value = "sl.previous-refresh-token-value-123456";
+  h.elements["token-section"].hidden = false;
+
+  await h.elements.exchange.dispatch("click");
+
+  assert.equal(h.elements["refresh-token"].value, "");
+  assert.equal(h.elements["token-section"].hidden, true);
+});
