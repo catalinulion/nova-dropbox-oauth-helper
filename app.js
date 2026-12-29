@@ -51,6 +51,9 @@
 
   prepareButton.addEventListener("click", async () => {
     setStatus("prepare-status", "");
+    setStatus("copy-status", "");
+    tokenField.value = "";
+    tokenSection.hidden = true;
     authLinkWrap.hidden = true;
     exchangeButton.disabled = true;
 
@@ -88,6 +91,8 @@
 
   exchangeButton.addEventListener("click", async () => {
     setStatus("exchange-status", "");
+    setStatus("copy-status", "");
+    tokenField.value = "";
     tokenSection.hidden = true;
 
     const code = authCode.value.trim();

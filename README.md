@@ -8,13 +8,16 @@ A small, static browser helper for obtaining a Dropbox refresh token using OAuth
 - The helper has **not** been deployed to GitHub Pages.
 - No OAuth flow has been run and no Dropbox credentials have been entered.
 - The browser token exchange has **not** been tested against Dropbox from Safari or another browser. Do not use this helper for a live token until that test is completed.
-- The helper has no automated tests or independent security review yet.
+- A dependency-free Node.js automated test suite is included on the review branch; the GitHub Actions test job passes.
+- An independent security review has not yet been completed.
 
 ## Files
 
 - `index.html`: interface and restrictive Content Security Policy.
 - `app.js`: PKCE verifier/challenge generation, authorization URL, and token exchange.
 - `styles.css`: responsive styling.
+- `tests/app.test.cjs`: automated checks for PKCE construction, request parameters, error handling, safe rendering, storage boundaries, and page security controls.
+- `.github/workflows/test.yml`: runs the test suite on pushes and pull requests.
 
 ## OAuth flow
 

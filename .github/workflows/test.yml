@@ -1,0 +1,39 @@
+name: Test OAuth helper
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run dependency-free tests
+        run: npm test
+      - name: Check Dropbox token endpoint CORS headers
+        shell: bash
+        run: |
+          headers="$(mktemp)"
+          status="$(curl --silent --show-error --output /dev/null --dump-header "$headers" --write-out '%{http_code}' \
+            --request POST \
+            --header 'Origin: https://catalinulion.github.io' \
+            --header 'Content-Type: application/x-www-form-urlencoded' \
+            --data 'grant_type=authorization_code' \
+            https://api.dropboxapi.com/oauth2/token)"
+          echo "Dropbox token endpoint HTTP status: $status"
+          origin="$(grep -i '^access-control-allow-origin:' "$headers" | tail -n 1 | tr -d '\r' | sed 's/^[^:]*:[[:space:]]*//')"
+          echo "Dropbox CORS allow-origin: ${origin:-<missing>}"
+          test "$status" -ge 400
+          test "$status" -lt 500
+          test "$origin" = '*' -o "$origin" = 'https://catalinulion.github.io'
+          rm -f "$headers"
