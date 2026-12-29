@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://api.dropboxapi.com; base-uri 'none'; form-action 'none'; img-src 'none'; object-src 'none'">
+  <title>Nova Dropbox OAuth Setup</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">NOVA · ONE-TIME CREDENTIAL SETUP</p>
+      <h1>Connect Dropbox</h1>
+      <p>This page creates a Dropbox refresh token using OAuth 2.0 Authorization Code + PKCE. The token is shown only in this page so you can copy it into the private NOVA GitHub repository's Actions secret.</p>
+    </header>
+
+    <section class="notice" aria-label="Security notice">
+      <strong>Before you begin</strong>
+      <ul>
+        <li>Check that the page address is the expected GitHub Pages address and the source matches the reviewed repository.</li>
+        <li>Never paste your Dropbox app secret here. This tool needs only the public app key.</li>
+        <li>The refresh token grants ongoing access to the Dropbox app folder. Treat it like a password.</li>
+        <li>Do not use this page on a shared device. Close it after copying the token.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>1. Prepare authorization</h2>
+      <label for="app-key">Dropbox app key</label>
+      <input id="app-key" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Paste the Nova Continuity app key">
+      <button id="prepare" type="button">Generate authorization link</button>
+      <p id="prepare-status" class="status" role="status" aria-live="polite"></p>
+      <p id="auth-link-wrap" hidden><a id="auth-link" target="_blank" rel="noopener noreferrer">Open Dropbox authorization in a new tab</a></p>
+    </section>
+
+    <section>
+      <h2>2. Exchange the one-time code</h2>
+      <label for="auth-code">Authorization code shown by Dropbox</label>
+      <input id="auth-code" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Paste the one-time code">
+      <button id="exchange" type="button" disabled>Exchange code for refresh token</button>
+      <p id="exchange-status" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="token-section" hidden>
+      <h2>3. Store the refresh token securely</h2>
+      <p>Copy this value directly into the <code>DROPBOX_REFRESH_TOKEN</code> Actions secret in the private <code>catalinulion/NOVA</code> repository. Do not put it in an issue, commit, artifact, chat, or workflow log.</p>
+      <label for="refresh-token">Refresh token</label>
+      <textarea id="refresh-token" rows="5" readonly spellcheck="false"></textarea>
+      <div class="actions">
+        <button id="copy-token" type="button">Copy refresh token</button>
+        <button id="clear-token" class="secondary" type="button">Clear token from this page</button>
+      </div>
+      <p id="copy-status" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <footer>
+      <p>This is a static, open-source helper. It has no backend, analytics, external scripts, or token storage. Review the source before use. Authorization is not started automatically.</p>
+      <p><a href="https://github.com/catalinulion/nova-dropbox-oauth-helper">View source on GitHub</a></p>
+    </footer>
+  </main>
+</body>
+</html>
