@@ -103,7 +103,7 @@ test("CSP and page assets keep scripts local and network access restricted", () 
   const match = htmlSource.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/i);
   assert.ok(match, "A CSP meta policy must be present");
   const directives = Object.fromEntries(match[1].split(";").map(part => {
-    const [name, ...values] = part.trim().split(/\\s+/);
+    const [name, ...values] = part.trim().split(/\s+/);
     return [name, values];
   }));
   assert.deepEqual(directives, {
@@ -116,12 +116,12 @@ test("CSP and page assets keep scripts local and network access restricted", () 
     "img-src": ["'none'"],
     "object-src": ["'none'"]
   });
-  assert.match(htmlSource, /<script src="app\\.js" defer><\\/script>/);
-  assert.match(htmlSource, /<link rel="stylesheet" href="styles\\.css">/);
-  assert.doesNotMatch(htmlSource, /<script\\s*>/i);
-  assert.doesNotMatch(htmlSource, /https:\\/\\/[^"'\\s]+\\.(?:js|css)(?:\\?|$)/i);
-  assert.doesNotMatch(htmlSource, /\\son[a-z]+\\s*=/i);
-  assert.doesNotMatch(htmlSource, /<iframe\\b|<object\\b|<embed\\b/i);
+  assert.match(htmlSource, /<script src="app\.js" defer><\/script>/);
+  assert.match(htmlSource, /<link rel="stylesheet" href="styles\.css">/);
+  assert.doesNotMatch(htmlSource, /<script\s*>/i);
+  assert.doesNotMatch(htmlSource, /https:\/\/[^"'\s]+\.(?:js|css)(?:\?|$)/i);
+  assert.doesNotMatch(htmlSource, /\son[a-z]+\s*=/i);
+  assert.doesNotMatch(htmlSource, /<iframe\b|<object\b|<embed\b/i);
 });
 
 test("application has no alternate network, tracking, or persistent-token storage APIs", () => {
