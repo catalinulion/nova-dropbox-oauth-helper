@@ -17,6 +17,8 @@ class FakeElement {
     this.hidden = false;
     this.disabled = false;
     this.text = "";
+    this._innerHTML = "";
+    this.innerHTMLAssignments = [];
     this.listeners = {};
     this.classes = new Set();
     this.classList = {
@@ -34,6 +36,12 @@ class FakeElement {
   async dispatch(name) {
     assert.equal(typeof this.listeners[name], "function", `No ${name} handler for #${this.id}`);
     return this.listeners[name]();
+  }
+
+  get innerHTML() { return this._innerHTML; }
+  set innerHTML(value) {
+    this.innerHTMLAssignments.push(value);
+    this._innerHTML = value;
   }
 
   focus() {}
@@ -100,6 +108,16 @@ test("CSP and page assets keep scripts local and network access restricted", () 
   assert.match(htmlSource, /<link rel="stylesheet" href="styles\.css">/);
   assert.doesNotMatch(htmlSource, /<script\s*>/i);
   assert.doesNotMatch(htmlSource, /https:\/\/[^"'\s]+\.(?:js|css)(?:\?|$)/i);
+  assert.doesNotMatch(htmlSource, /\son[a-z]+\s*=/i);
+  assert.doesNotMatch(htmlSource, /<iframe\b|<object\b|<embed\b/i);
+});
+
+test("application has no alternate network, tracking, or persistent-token storage APIs", () => {
+  assert.equal((appSource.match(/\bfetch\s*\(/g) || []).length, 1);
+  assert.match(appSource, /fetch\("https:\/\/api\.dropboxapi\.com\/oauth2\/token"/);
+  assert.doesNotMatch(appSource, /\b(?:XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts)\b/);
+  assert.doesNotMatch(appSource, /\b(?:localStorage|indexedDB|document\.cookie)\b/);
+  assert.doesNotMatch(appSource, /\b(?:innerHTML|outerHTML|insertAdjacentHTML)\b/);
 });
 
 test("authorization builds an S256 PKCE URL with the intended scopes and no redirect URI", async () => {
@@ -194,7 +212,7 @@ test("HTTP token-exchange errors are surfaced as text and do not display a token
   assert.equal(h.elements["token-section"].hidden, true);
   assert.equal(h.elements["refresh-token"].value, "");
   assert.equal(h.elements["exchange-status"].textContent, "<img src=x onerror=alert(1)>");
-  assert.equal(h.elements["exchange-status"].innerHTML, undefined);
+  assert.deepEqual(h.elements["exchange-status"].innerHTMLAssignments, []);
 });
 
 test("clipboard action copies only the displayed token and clear removes it from the page", async () => {
